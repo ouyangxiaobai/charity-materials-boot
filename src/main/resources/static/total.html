@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>中国政府官网</title>
+    <link href="..img/logo.ico" rel="shortcut icon" type="image/x-icon">
+    <style>
+        *{
+            margin: 0rem;
+            padding: 0px;
+            font-family: "宋体","微软雅黑";
+        }
+        a{
+            text-decoration: none;
+        }
+        #top{
+            height: 380px;
+
+            position: relative;
+        }
+        .top_head{
+            width: 1200px;
+            height: 115px;
+            display: inline-block;
+
+            text-align: center;
+            position: relative;
+
+            left: 20%;
+        }
+        .top_head_left{
+            height: 60px;
+            width: 500px;
+
+            position: relative;
+            top: 50px;
+            left: 5px;
+        }
+        .top_head_right{
+            height: 60px;
+            width: 500px;
+
+            position: relative;
+            bottom: 12px;
+            left: 695px;
+        }
+        .top_end{
+            height: 33px;
+            width: 100%;
+
+            background-color: #015293;
+        }
+        .ul1{
+            display: inline-block;
+            width: 100%;
+            height: 33px;
+        }
+        .ul1 li{
+            float: left;
+            list-style: none;
+            font-size: 18px;
+            font-family: "宋体";
+            display: inline-block;
+            width: 100px;
+            border-right: 2px solid white;
+            text-align: center;
+            height: 33px;
+            padding-top: 7px;
+        }
+        #li1{
+
+            width: 25%;
+            text-align: right;
+        }
+        #li1 a{
+            display: inline-block;
+            margin-right: 15px;
+            padding-top: -7px;
+        }
+        #li2{
+
+            width: 240px;
+            border-right: none;
+        }
+        .body{
+
+
+        }
+        .body-top{
+            height: 130px;
+            width: 1100px;
+            position: relative;
+            left: 20%;
+
+        }
+        .bod-motton{
+
+            /*left: 20%;*/
+
+        }
+        .bod-motton-img{
+
+        }
+        .body-top a{
+            text-align: center;
+            display: inline-block;
+            margin-top: 50px;
+            margin-left: 25px;
+        }
+        .bod-motton-wz{
+            display: inline-block;
+            height: 30px;
+            width: 201px;
+            background-color: #015293;
+            position: relative;
+            bottom: 60px;
+        }
+        .bod-motton-wz font{
+            display: inline-block;
+            margin-top: 4px;
+            margin-left: 30px;
+        }
+        .foot{
+            height: 400px;
+            width: 100%;
+        }
+        #foot-foot-left{
+            display: inline-block;
+            width: 426px;
+            border-right:1px gray;
+        }
+        #foot-foot-mid{
+            display: inline-block;
+            width: 356px;
+        }
+        #foot-foot-right{
+            display: inline-block;
+            width: 310px;
+        }
+        .foot-foot{
+            height: 1400px;
+            float: left;
+
+            position: relative;
+            left: 60px;
+        }
+        .foot-foot-left-one{
+            margin-top: 30px;
+            height: 250px;
+            width: 370px;
+
+            left: 35px;
+
+        }
+
+        #a2{
+            padding-left: 180px;
+            padding-top: 30px;
+        }
+        .ul2 li{
+            height: 70px;
+            margin-top: 8px;
+            font-size: 18px;
+            display: inline-block;
+            letter-spacing: 2px;
+
+        }
+        .foot-foot-left-two{
+            height: 190px;
+            width: 370px;
+
+            position: relative;
+            left: 0px;
+        }
+        .foot-foot-left-two-img{
+            margin-top: 15px;
+        }
+        .ul3 li{
+            height: 10px;
+            margin-top: 8px;
+            font-size: 18px;
+            display: inline-block;
+            letter-spacing: 2px;
+        }
+        .foot-foot-left-three{
+            height: 340px;
+            width: 370px;
+
+            position: relative;
+            left: 0px;
+        }
+        .a_line{
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+        .img_line{
+            margin-top: 15px;
+        }
+        .a_line_one{
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .foot-foot-left-four{
+            height: 230px;
+            width: 370px;
+
+            position: relative;
+            left: 0px;
+        }
+        .font_line{
+            display: inline-block;
+            padding-bottom: 5px;
+            padding-top: 5px;
+        }
+        .foot-foot-left-five{
+            height: 320px;
+            width: 370px;
+
+            position: relative;
+            left: 0px;
+        }
+        .a_line_five{
+            display: inline-block;
+            height: 20px;
+            width: 100%;
+            background-color:slategray;
+            position: relative;
+            bottom: 10px;
+        }
+        .foot-foot-mid-one{
+            height: 390px;
+            width: 320px;
+
+            position: relative;
+            left: 18px;
+            margin-top: 30px;
+        }
+        #a3{
+            padding-left: 90px;
+            padding-top: 30px;
+        }
+        .ul4 li{
+            height: 10px;
+            margin-top: 8px;
+            font-size: 18px;
+            display: inline-block;
+            letter-spacing: 2px;
+        }
+        .a_line_mid{
+            background-color: grey;
+            position: relative;
+            top: 10px;
+        }
+        .img_line_mid{
+            position: relative;
+            bottom: 90px;
+            left: 20px;
+        }
+        .img_line_mid a{
+            display: inline-block;
+            margin-left: 40px;
+        }
+        .input_line{
+            display: inline-block;
+            width: 250px;
+            height: 30px;
+        }
+        .foot-foot-mid-two{
+            height: 400px;
+            width: 320px;
+
+            position: relative;
+            left: 18px;
+        }
+        #a4{
+            padding-left: 110px;
+            padding-top: 30px;
+        }
+        .a_line_left{
+            display: inline-block;
+            width: 70px;
+            background-color:#1E90FF;
+            margin-left: 50px;
+        }
+        .a_line_right{
+            display: inline-block;
+            width: 70px;
+            background-color:#1E90FF;
+            margin-left: 60px;
+        }
+        .foot-foot-mid-two-one{
+            height: 100px;
+            width: 320px;
+            position: relative;
+            top: 10px;
+
+        }
+        .foot-foot-mid-two-one-left{
+            height: 100px;
+            width: 160px;
+
+        }
+        .foot-foot-mid-two-one-right{
+            height: 100px;
+            width: 160px;
+
+            position: relative;
+            bottom: 102px;
+            left: 160px;
+
+        }
+        .img_line_mid_one{
+            position: relative;
+            left: 30px;
+        }
+        .foot-foot-mid-three{
+            height: 340px;
+            width: 320px;
+
+            position: relative;
+            left: 18px;
+        }
+        .a-line{
+            position: relative;
+            top: 10px;
+
+        }
+        .foot-foot-mid-three-one{
+            width: 320px;
+            height: 20px;
+            background-color: black;
+            position: relative;
+            bottom: 0px;
+        }
+        .ul5 li{
+            height: 10px;
+            margin-top: 8px;
+            font-size: 18px;
+            display: inline-block;
+            letter-spacing: 2px;
+        }
+        .foot-foot-mid-four{
+            height: 205px;
+            width: 320px;
+
+            position: relative;
+            left: 18px;
+        }
+        #a5{
+            padding-left: 90px;
+            padding-top: 30px;
+        }
+        .foot-foot-right-one{
+            height: 130px;
+            width: 277px;
+
+            position: relative;
+            left: 18px;
+            margin-top: 30px;
+        }
+        .a-line-right-one{
+            display: inline-block;
+            width: 277px;
+            background-color: grey;
+            height: 50px;
+        }
+        .a-line-right-one font{
+            position: relative;
+            top: 10px;
+            left: 40px;
+        }
+        .foot-foot-right-two{
+            height: 90px;
+            width: 277px;
+
+            position: relative;
+            left: 18px;
+            padding-top: 20px;
+            background-color: lightgray;
+        }
+        #a6{
+            padding-left: 100px;
+            padding-top: 30px;
+        }
+        .input_line-one{
+            display: inline-block;
+            width: 230px;
+            height: 30px;
+        }
+        .foot-foot-right-three{
+            height: 150px;
+            width: 277px;
+
+            position: relative;
+            left: 18px;
+            padding-top: 20px;
+        }
+        .ul6 li{
+            height: 10px;
+            margin-top: 8px;
+            font-size: 18px;
+            display: inline-block;
+            letter-spacing: 2px;
+        }
+        .a_line_left-one{
+            display: inline-block;
+            width: 100px;
+            height: 30px;
+            background-color: beige;
+            position: relative;
+            left: 15px;
+            top: 20px;
+        }
+        .a_line_left-one font{
+            position: relative;
+            left: 10px;
+            top: 5px;
+        }
+        .a_line_right-two{
+            display: inline-block;
+            width: 100px;
+            height: 30px;
+            background-color: beige;
+            position: relative;
+            left: 50px;
+            top: 20px;
+        }
+        .a_line_right-two font{
+            position: relative;
+            left: 10px;
+            top: 5px;
+        }
+        .foot-foot-right-four{
+            height: 340px;
+            width: 277px;
+
+            position: relative;
+            left: 18px;
+
+        }
+        .b1{
+            background-color: grey;
+            position: relative;
+            padding-top: 5px;
+            padding-bottom: 5px;
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+        .foot-foot-right-four-one{
+            position: relative;
+            margin-top: 10px;
+            margin-left: 10px;
+        }
+        .img-right-one{
+            width: 277px;
+            position: relative;
+            top: 10px;
+        }
+        .foot-foot-right-five{
+            height: 270px;
+            width: 277px;
+
+            position: relative;
+            left: 18px;
+        }
+        .ul7 li{
+            height: 10px;
+            margin-top: 8px;
+            font-size: 18px;
+            display: inline-block;
+            letter-spacing: 2px;
+        }
+        .foot-foot-right-six{
+            height: 170px;
+            width: 277px;
+
+            position: relative;
+            left: 18px;
+        }
+        .foot-foot-right-seven{
+            height: 170px;
+            width: 277px;
+
+            position: relative;
+            left: 18px;
+        }
+        .foot-foot-right-seven-one{
+            position: relative;
+            margin-top: 10px;
+            margin-left: 10px;
+        }
+        .jiaozhi{
+            width: 100%px;
+            height: 450px;
+            position: relative;
+
+        }
+        .jiaozhi-top{
+            width: 1100px;
+            height: 160px;
+
+            position: relative;
+            left: 20%;
+        }
+        .jiaozhi-top-one{
+            /*display: inline-block;*/
+            display: inline-block;
+            width: 155px;
+        }
+        #one{
+
+            height: 150px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        #two{
+            width: 110px;
+            height: 150px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        #three{
+            width: 110px;
+            height: 150px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        #four{
+            width: 155px;
+            height: 150px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        #five{
+            width: 155px;
+            height: 150px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        #six{
+            width: 130px;
+            height: 150px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        #seven{
+            width: 110px;
+            height: 150px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        #eight{
+            width: 110px;
+            height: 150px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        .jiaozhi-mid{
+            height: 70px;
+            width: 1100px;
+            position: relative;
+            left: 20%;
+        }
+        .hr-line{
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .jiaozhi-lower{
+            height: 70px;
+            width: 1100px;
+            position: relative;
+            left: 20%;
+
+        }
+        .jiaozhi-end{
+            height: 170px;
+            width: 1100px;
+            position: relative;
+            left: 20%;
+
+        }
+        .jiaozhi-end-end{
+            display: inline-block;
+            width: 155px;
+        }
+        #jiaozhi-end-one{
+            width: 110px;
+            height: 120px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+            margin-top: 15px;
+
+        }
+        #jiaozhi-end-one img{
+            display: inline-block;
+            margin-left: 15px;
+        }
+        #jiaozhi-end-two{
+            width: 555px;
+            height: 120px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+            margin-top: 15px;
+        }
+        #jiaozhi-end-three{
+            width: 390px;
+            height: 120px;
+            float: left;
+
+            position: relative;
+            left: 35px;
+        }
+        .hr-line-one{
+            margin-bottom: 30px;
+        }
+    </style>
+
+</head>
+<body>
+<div class="temp" id="gov">
+    </div>
+    <div class="body">
+        <div class="bod-motton">
+            <div class="bod-motton-img">
+                <a href="#"><img id="img1" src="img/1.jpg" width="950" height="300"/></a>
+            </div>
+            <div class="bod-motton-wz">
+                <font color="white">扶贫成果（资料图）</font>
+            </div>
+        </div>
+    </div>
+
+    <div class="foot">
+        <div class="foot-foot" id="foot-foot-left">
+            <div class="foot-foot-left-one">
+                <a href="3" id="a1"><font size="5" color="black" >扶贫咨讯</font></a>
+                <hr size="1" color="grey"/>
+                <ul class="ul2">
+                    <li><a href="#"><font size="4" color="black">年度扶贫大剧《山海情》热播，引起社会对扶贫工作的热烈反响</font></a></li>
+                    <li><a href="#"><font size="4" color="black">省委省政府 讨论《关于2021年度扶贫工作开展》</font></a></li>
+                    <li><a href="#"><font size="4" color="black">多位明星为扶贫工作活动发声</font></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="foot-foot" id="foot-foot-mid">
+            <div class="foot-foot-mid-one">
+                <a href="3" id="a1"><font size="5" color="black" >慈善咨讯</font></a>
+                <hr size="1" color="grey"/>
+                <ul class="ul2">
+                    <li><a href="#"><font size="4" color="black">世界慈善基金会对中国慈善行业赞美</font></a></li>
+                    <li><a href="#"><font size="4" color="black">华为2021年度计划向慈善基金捐赠10亿</font></a></li>
+                    <li><a href="#"><font size="4" color="black">爱心人士向贫困山区捐赠学习用品</font></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="foot-foot" id="foot-foot-right">
+            <div class="foot-foot-right-one">
+                <a href="3" id="a1"><font size="5" color="black" >商城服务</font></a>
+                <hr size="1" color="grey"/>
+                <ul class="ul2">
+                    <li><a href="#"><font size="4" color="black">最近入库Iphone12，活动价只需要10988</font></a></li>
+                    <li><a href="#"><font size="4" color="black">春装推介，全程春装统统八折</font></a></li>
+                    <li><a href="#"><font size="4" color="black">电子产品大促销，送代金券</font></a></li>
+                </ul>
+            </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var img = document.getElementById("img1");
+    var index = 1;
+    window.setInterval(function(){
+        index ++;
+        img.src = "img/"+ index+".jpg";
+        if( index % 5 == 0){
+            index = 0;
+        }
+    },3000);
+</script>
+</body>
+</html>

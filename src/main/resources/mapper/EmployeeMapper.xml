@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yangjiaming.charitable.dao.EmployeeDao">
+
+
+    <resultMap id="baseResultMap" type="com.yangjiaming.charitable.pojo.Employee">
+        <id column="employee_id" property="employeeId"></id>
+        <result column="employee_name" property="employeeName"></result>
+        <result column="employee_birth" property="employeeBirth"></result>
+        <result column="employee_address" property="employeeAddress"></result>
+        <result column="employee_education" property="employeeEducation"></result>
+        <result column="employee_work" property="employeeWork"></result>
+        <result column="employee_school" property="employeeSchool"></result>
+        <result column="employee_telephone" property="employeeTelephone"></result>
+        <result column="user_id" property="userId"></result>
+    </resultMap>
+
+
+    <sql id="base_employee_sql">
+        employee_id,employee_name,employee_birth,employee_address,employee_education,employee_work,employee_school,employee_telephone,user_id
+    </sql>
+
+
+    <update id="updateEmployee">
+        update employee
+        <set>
+            <if test="employeeName != null and employeeName != '' ">
+                employee_name = #{employeeName},
+            </if>
+
+            <if test="employeeBirthStr != null and employeeBirthStr != '' ">
+                employee_birth = #{employeeBirthStr},
+            </if>
+
+            <if test="employeeAddress != null and employeeAddress != '' ">
+                employee_address = #{employeeAddress},
+            </if>
+
+            <if test="employeeEducation != null and employeeEducation != '' ">
+                employee_education = #{employeeEducation},
+            </if>
+
+            <if test="employeeWork != null and employeeWork != '' ">
+                employee_work = #{employeeWork},
+            </if>
+
+            <if test="employeeSchool != null and employeeSchool != '' ">
+                employee_school = #{employeeSchool},
+            </if>
+
+            <if test="employeeTelephone != null and employeeTelephone != '' ">
+                employee_telephone = #{employeeTelephone}
+            </if>
+        </set>
+        where
+        employee_id = #{employeeId}
+    </update>
+
+    <insert id="insertEmployee" useGeneratedKeys="true" parameterType="com.yangjiaming.charitable.pojo.Employee">
+        insert into employee(employee_name,employee_birth,employee_address,employee_education,employee_work,employee_school,employee_telephone,user_id)
+        values(
+         #{employeeName},
+        #{employeeBirth},
+        #{employeeAddress},
+        #{employeeEducation},
+        #{employeeWork},
+        #{employeeSchool},
+        #{employeeTelephone},
+        #{userId}
+        )
+    </insert>
+
+
+    <select id="findEmployeeByUserId" resultMap="baseResultMap">
+        select <include refid="base_employee_sql"></include> from employee where user_id = #{userId}
+    </select>
+
+    <resultMap id="baseResultMapUser" type="java.util.Map">
+        <id column="employee_id" property="employeeId"></id>
+        <result column="employee_name" property="employeeName"></result>
+        <result column="employee_birth" property="employeeBirth"></result>
+        <result column="employee_address" property="employeeAddress"></result>
+        <result column="employee_education" property="employeeEducation"></result>
+        <result column="employee_work" property="employeeWork"></result>
+        <result column="employee_school" property="employeeSchool"></result>
+        <result column="employee_telephone" property="employeeTelephone"></result>
+        <result column="user_name" property="userName"></result>
+    </resultMap>
+
+    <select id="findUserList" resultMap="baseResultMapUser" parameterType="java.lang.String">
+        select e.employee_id,e.employee_name,date_format(e.employee_birth, '%Y-%m-%d')employee_birth ,e.employee_address,e.employee_education,e.employee_work,e.employee_school,e.employee_telephone,u.user_name from employee e
+        left join user u on u.user_id = e.user_id
+        <where>
+            <if test="userName != null and userName != ''">
+                u.user_name = #{userName}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="countUser" resultType="int" parameterType="java.lang.String">
+        select count(1) from employee e
+        left join user u on u.user_id = e.user_id
+        <where>
+            <if test="userName != null and userName != ''">
+                u.user_name = #{userName}
+            </if>
+        </where>
+    </select>
+
+
+
+    <delete id="deleteEmployee" parameterType="long">
+        delete from employee where user_id = #{userId}
+    </delete>
+</mapper>

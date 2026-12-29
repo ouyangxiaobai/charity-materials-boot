@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yangjiaming.charitable.dao.UserDao">
+
+
+    <resultMap id="baseResultMap" type="com.yangjiaming.charitable.pojo.User">
+        <id column="user_id" property="userId"></id>
+        <result column="user_name" property="userName"></result>
+        <result column="password" property="password"></result>
+        <result column="last_login_time" property="lastLoginTime"></result>
+        <result column="is_admin" property="isAdmin"></result>
+    </resultMap>
+
+
+    <sql id="base_user_sql">
+        user_id,user_name,password,last_login_time,is_admin
+    </sql>
+
+    <select id="findUserByUserName" resultMap="baseResultMap">
+        select <include refid="base_user_sql"></include> from user where user_name = #{userName}
+    </select>
+
+    <insert id="insertUser" parameterType="com.yangjiaming.charitable.pojo.User" useGeneratedKeys="true">
+        insert into user(user_name,password,last_login_time)
+        values(
+        #{userName},
+        #{password},
+        #{lastLoginTime}
+        )
+    </insert>
+
+    <update id="updateLoginTime">
+        update user set last_login_time = #{lastLoginTime} where user_id = #{userId}
+    </update>
+
+    <delete id="deleteUser" parameterType="string">
+        delete from user where user_name = #{userName}
+    </delete>
+
+    <update id="updatePassword" parameterType="com.yangjiaming.charitable.pojo.User">
+        update user
+        <set>
+            <if test="password != null and password != ''">
+                password = #{password}
+            </if>
+        </set>
+        where user_id = #{userId}
+    </update>
+</mapper>

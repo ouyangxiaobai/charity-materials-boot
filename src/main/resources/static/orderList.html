@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="css/element-ui.css">
+    <script type="text/javascript" src="js/vue.js"></script>
+    <script type="text/javascript" src="js/axios.js"></script>
+    <script src="js/element-ui.js"></script>
+    <script type="text/javascript" src="js/jquery-3.4.1.js"></script>
+
+</head>
+
+<body>
+<div id="app">
+    <el-form :model="query" :inline="true" class="demo-form-inline">
+        <el-form-item label="订单编号">
+            <el-input type="text" placeholder="商品名称"  v-model="query.orderCode"></el-input>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="success" @click="onSubmit">搜索</el-button>
+        </el-form-item>
+    </el-form>
+
+    <el-table :data="tableData.rows" style="width: 100%">
+        <el-table-column
+                type="index"
+                label="序号"
+                align="center"
+                width="90">
+            <template slot-scope="scope">
+                <span>{{scope.$index + 1}}</span>
+            </template>
+        </el-table-column>
+        <el-table-column prop="orderName" label="订单名称">
+            <template slot-scope="scope">
+                <div>{{ scope.row.orderName }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="orderCode" label="订单编号">
+            <template slot-scope="scope">
+                <div>{{ scope.row.orderCode }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="orderTime" label="订单时间">
+            <template slot-scope="scope">
+                <div>{{ scope.row.orderTime }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="orderPrice" label="订单价格">
+            <template slot-scope="scope">
+                <div>{{ scope.row.orderPrice }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="payStatus" label="支付状态">
+            <template slot-scope="scope">
+                <div>{{ scope.row.payStatus }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column label="操作" width="150" >
+            <template slot-scope="scope">
+                <el-button type="primary"   @click.native.prevent="onOpen(scope.$index,tableData)">订单明细</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination layout="prev, pager, next" :total="tableData.total">
+    </el-pagination>
+
+    <el-dialog title="修改" :visible.sync="dialogFormVisibleShow">
+        <el-table :data="orderData.rows" style="width: 100%">
+            <el-table-column
+                    type="index"
+                    label="序号"
+                    align="center"
+                    width="90">
+                <template slot-scope="scope">
+                    <span>{{scope.$index + 1}}</span>
+                </template>
+            </el-table-column>
+            <el-table-column prop="goodsName" label="商品名称">
+                <template slot-scope="scope">
+                    <div>{{ scope.row.goodsName }}</div>
+                </template>
+            </el-table-column>
+            <el-table-column prop="goodsPrice" label="商品价格">
+                <template slot-scope="scope">
+                    <div>{{ scope.row.goodsPrice }}</div>
+                </template>
+            </el-table-column>
+            <el-table-column prop="goodsNumber" label="商品数量">
+                <template slot-scope="scope">
+                    <div>{{ scope.row.goodsNumber }}</div>
+                </template>
+            </el-table-column>
+        </el-table>
+        <el-pagination layout="prev, pager, next" :total="orderData.total">
+    </el-dialog>
+</div>
+
+</body>
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            dialogFormVisible: false,
+            dialogFormVisibleShow:false,
+            goodsForm: {
+                "orderId":"",
+                "goodsId":"",
+                "goodsName":"",
+                "goodsPrice":"",
+                "goodsNumber":"",
+                "goodsDesc":""
+            },
+            query: {
+                "orderCode":"",
+            },
+            tableData: [],
+            orderData: []
+        },
+        methods:{
+            onSubmit:function () {
+                var that = this;
+                axios.get("/charitable/order/findOrderList?orderCode=" + this.query.orderCode).then(function (response) {
+                    that.tableData = response.data;
+                })
+            },
+            onOpen:function(index,rows){
+                var that = this;
+                that.goodsForm.orderId = rows.rows[index].orderId;
+                axios.get("/charitable/order/findOrderGoodsList?orderId=" + this.query.orderId).then(function (response) {
+                    that.orderData = response.data;
+                })
+                that.dialogFormVisibleShow = true;
+            }
+
+        },
+        created:function () {
+            this.onSubmit();
+        }
+    })
+</script>
+
+</html>

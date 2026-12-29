@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="css/element-ui.css">
+    <link rel="stylesheet" type="text/css" href="css/webbase.css"/>
+    <link rel="stylesheet" type="text/css" href="css/pages-weixinpay.css"/>
+    <script type="text/javascript" src="js/vue.js"></script>
+    <script type="text/javascript" src="js/axios.js"></script>
+    <script src="js/element-ui.js"></script>
+    <script type="text/javascript" src="js/jquery-3.4.1.js"></script>
+    <script type="text/javascript" src="js/qrious/qrious.min.js"></script>
+</head>
+<style>
+    .time {
+        font-size: 13px;
+        color: #999;
+    }
+
+    .bottom {
+        margin-top: 13px;
+        line-height: 12px;
+    }
+
+    .button {
+        padding: 0;
+        float: right;
+    }
+
+    .image {
+        width: 100%;
+        display: block;
+    }
+
+    .clearfix:before,
+    .clearfix:after {
+        display: table;
+        content: "";
+    }
+
+    .clearfix:after {
+        clear: both
+    }
+</style>
+
+<body>
+<div id="app">
+    <el-form :model="query" :inline="true" class="demo-form-inline">
+        <el-form-item label="商品名称">
+            <el-input type="text" placeholder="商品名称"  v-model="query.goodsName"></el-input>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="success" @click="onSubmit">搜索</el-button>
+        </el-form-item>
+    </el-form>
+
+
+
+    <el-col :span="8" v-for="(good,index) of tableData.rows">
+        <el-card :body-style="{ padding: '0px' }">
+            <img :src="good.goodsUrl" class="image" style="height: 400px;width: 500px">
+            <div style="padding: 14px;">
+                <span>{{good.goodsName}}</span>     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;         <span>单价：</span> <span style="color: red">{{good.goodsPrice}}</span> <br/>
+                <span>{{good.goodsDesc}}</span>
+                <div class="bottom clearfix">
+                    <el-button type="primary"   @click.native.prevent="onOpen(index,tableData)">购物车</el-button>
+                    <el-button type="primary"   @click.native.prevent="onOpenBuy(index,tableData)">购 买</el-button>
+                </div>
+            </div>
+        </el-card>
+    </el-col>
+    <el-dialog title="物品信息" :visible.sync="dialogFormVisible">
+        <el-form :model="goodsForm">
+            <el-input v-model="goodsForm.goodsId" type="hidden"></el-input>
+            <el-form-item label="商品名称">
+                <el-input v-model="goodsForm.goodsName" readonly="readonly"></el-input>
+            </el-form-item>
+            <el-form-item label="商品单价">
+                <el-input v-model="goodsForm.goodsPrice" readonly="readonly"></el-input>
+            </el-form-item>
+            <el-form-item label="商品数量">
+                <el-input v-model="goodsForm.goodsNumber"></el-input>
+            </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click="dialogFormVisible = false">取 消</el-button>
+            <el-button type="primary" @click="onBuyMain">购买</el-button>
+        </div>
+    </el-dialog>
+
+    <el-dialog title="物品信息" :visible.sync="dialogFormVisibleUpdate">
+        <el-form :model="goodsForm">
+            <el-input v-model="goodsForm.goodsId" type="hidden"></el-input>
+            <el-form-item label="商品名称">
+                <el-input v-model="goodsForm.goodsName" readonly="readonly"></el-input>
+            </el-form-item>
+            <el-form-item label="商品单价">
+                <el-input v-model="goodsForm.goodsPrice" readonly="readonly"></el-input>
+            </el-form-item>
+            <el-form-item label="商品数量">
+                <el-input v-model="goodsForm.goodsNumber"></el-input>
+            </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click="dialogFormVisibleUpdate = false">取 消</el-button>
+            <el-button type="primary" @click="onAddCar">加入购物车</el-button>
+        </div>
+    </el-dialog>
+
+
+    <el-dialog title="购买信息" :visible.sync="dialogFormVisibleChose">
+        <div slot="footer" class="dialog-footer">
+            <el-button type="primary" @click="onBuy">货到付款</el-button>
+            <el-button type="primary" @click="openPayMain">支付</el-button>
+            <el-button @click="dialogFormVisibleChose = false">取消</el-button>
+        </div>
+    </el-dialog>
+
+
+    <el-dialog title="支付" :visible.sync="dialogFormVisibleChosePay">
+        <div class="checkout-steps">
+            <div class="fl weixin">支付宝支付</div>
+            <div class="fl sao">
+                <p id="timeout" class="red"></p>
+                <div class="fl code">
+                    <img id="qrious">
+                    <div class="saosao">
+                        <p>请使用支付宝扫一扫</p>
+                        <p>扫描二维码支付</p>
+                    </div>
+                </div>
+                <div class="fl phone">
+
+                </div>
+
+            </div>
+            <div class="clearfix"></div>
+            <p><a href="pay.html" target="_blank">> 其他支付方式</a></p>
+        </div>
+    </el-dialog>
+
+
+</div>
+
+</body>
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            dialogFormVisible: false,
+            dialogFormVisibleUpdate:false,
+            dialogFormVisibleChose:false,
+            dialogFormVisibleChosePay:false,
+            goodsForm: {
+                "goodsId":"",
+                "goodsName":"",
+                "goodsPrice":"",
+                "goodsNumber":"",
+                "goodsDesc":"",
+                "isOnlineBuy":"",
+                "isCar":"no",
+                "goodsUrl":""
+            },
+            query: {
+                "goodsName":"",
+            },
+            tableData: [],
+            pay:{
+                "money":"",
+                "out_trade_no":""
+            }
+        },
+        methods:{
+            onSubmit:function () {
+                var that = this;
+                axios.get("/charitable/goods/findGoodsList?goodsName=" + this.query.goodsName).then(function (response) {
+                    that.tableData = response.data;
+                })
+            },
+            onDelete:function (index,rows) {
+                console.log(rows)
+                if(confirm("确认删除?")){
+                    axios.get("/charitable/goods/delete?goodsId=" + rows.rows[index].goodsId).then(function (response) {
+                        var result = response.data;
+                        alert(result.msg);
+                    })
+                }
+            },
+            onAddCar:function (index,rows) {
+                var that = this;
+                axios.post("/charitable/goods/addCar",this.goodsForm).then(function (response) {
+                    var result = response.data;
+                    alert(result.msg);
+                    that.goodsForm = {
+                        "goodsId":"",
+                        "goodsName":"",
+                        "goodsPrice":"",
+                        "goodsNumber":"",
+                        "goodsDesc":"",
+                        "isOnlineBuy":""};
+                    that.dialogFormVisibleUpdate = false;
+                })
+
+            },
+            openPayMain:function (index,rows) {
+                var that = this;
+                var totalFree = that.goodsForm.goodsNumber * that.goodsForm.goodsPrice;
+                axios.get("/charitable/pay/createNative?totalFree=" +totalFree ).then(function (response) {
+                    var result = response.data;
+                    that.pay.money = result.total_fee;
+                    that.pay.out_trade_no = result.out_trade_no;
+                    //二维码
+                    var qr = new QRious({
+                        element: document.getElementById('qrious'),
+                        size: 250,
+                        level: 'H',
+                        value: result.qrcode
+                    });
+                    that.queryPayStatus(result.out_trade_no);//查询支付状态
+                });
+               that.dialogFormVisibleChosePay = true;
+            },
+            onBuyMain:function(){
+                var that = this;
+                that.dialogFormVisibleChose = true;
+            },
+            onBuy:function () {
+                var that = this;
+                that.goodsForm.isOnlineBuy = "123321";
+                axios.post("/charitable/goods/buy",this.goodsForm).then(function (response) {
+                    var result = response.data;
+                    alert(result.msg);
+                    that.goodsForm = {
+                        "goodsId":"",
+                        "goodsName":"",
+                        "goodsPrice":"",
+                        "goodsNumber":"",
+                        "goodsDesc":"",
+                        "isOnlineBuy":""};
+                    that.dialogFormVisibleUpdate = false;
+                });
+            },
+            onBuyPayForm:function () {
+                var that = this;
+                that.goodsForm.isOnlineBuy = "1233211111";
+                axios.post("/charitable/goods/buy",this.goodsForm).then(function (response) {
+                    var result = response.data;
+                    alert(result.msg);
+                    that.goodsForm = {
+                        "goodsId":"",
+                        "goodsName":"",
+                        "goodsPrice":"",
+                        "goodsNumber":"",
+                        "goodsDesc":"",
+                        "isOnlineBuy":""};
+                    that.dialogFormVisibleChosePay = false;
+                });
+            },
+            onOpen:function(index,rows){
+                console.log(index)
+                var that = this;
+                that.goodsForm = rows.rows[index];
+                that.dialogFormVisibleUpdate = true;
+            },
+            onOpenBuy:function(index,rows){
+                var that = this;
+                that.goodsForm = rows.rows[index];
+                that.dialogFormVisible = true;
+            },
+            queryPayStatus:function (out_trade_no) {
+                var that = this;
+                axios.get("/charitable/pay/queryPayStatus?outTradeNo="+out_trade_no).then(function (response) {
+                    var result = response.data;
+                    if (result.success) {
+                        that.onBuyPayForm();
+                    } else {
+                        if (result.message == '二维码超时') {
+                            document.getElementById('timeout').innerHTML = '二维码已过期，刷新页面重新获取二维码。';
+                        } else {
+                            //二维码过期，重新刷新二维码
+                            location.reload();
+                        }
+                    }
+                });
+            }
+        },
+        created:function () {
+            this.onSubmit();
+        }
+    })
+</script>
+
+</html>

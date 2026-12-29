@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="css/element-ui.css">
+    <script type="text/javascript" src="js/vue.js"></script>
+    <script type="text/javascript" src="js/axios.js"></script>
+    <script src="js/element-ui.js"></script>
+    <script type="text/javascript" src="js/jquery-3.4.1.js"></script>
+
+</head>
+
+<body>
+<div id="app">
+    <el-form :model="query" :inline="true" class="demo-form-inline">
+        <el-form-item label="捐赠人">
+            <el-input type="text" placeholder="捐赠人"  v-model="query.materialName"></el-input>
+        </el-form-item>
+        <el-form-item label="物品类型" :label-width="formLabelWidth">
+            <el-select v-model="query.materialType" placeholder="请选择">
+                <el-option label="衣物" value="0"></el-option>
+                <el-option label="食物" value="1"></el-option>
+                <el-option label="学习用品" value="2"></el-option>
+                <el-option label="其他" value="3"></el-option>
+            </el-select>
+        </el-form-item>
+        <el-form-item label="捐赠状态" :label-width="formLabelWidth">
+            <el-select v-model="query.materialType" placeholder="请选择">
+                <el-option label="未捐赠" value="0"></el-option>
+                <el-option label="已捐赠" value="1"></el-option>
+            </el-select>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="primary" @click="onSubmit">查 询</el-button>
+        </el-form-item>
+    </el-form>
+
+    <el-table :data="tableData.rows" style="width: 100%"  :row-class-name="tableRowClassName">
+        <el-table-column
+                type="index"
+                label="序号"
+                align="center"
+                width="90">
+            <template slot-scope="scope">
+                <span>{{scope.$index + 1}}</span>
+            </template>
+        </el-table-column>
+        <el-table-column prop="materialName" label="物品名称">
+            <template slot-scope="scope">
+                <div>{{ scope.row.materialName }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationName" label="捐赠人">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationName }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="materialTime" label="入库时间">
+            <template slot-scope="scope">
+                <div>{{ scope.row.materialTime }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="materialType" label="物品类型">
+            <template slot-scope="scope">
+                <div>{{ scope.row.materialType }}</div>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination layout="prev, pager, next" :total="tableData.total">
+    </el-pagination>
+</div>
+
+</body>
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            dialogFormVisible: false,
+            donationForm: {
+                "materialId":"",
+                "materialName":"",
+                "materialTime":"",
+                "donationId":"",
+                "materialType":"",
+                "materialStatus":"",
+                "applicationName":""
+            },
+            query: {
+                "materialName":"",
+                "materialType":"",
+                "materialStatus":""
+            },
+            tableData: []
+        },
+        methods:{
+            onSubmit:function () {
+                var that = this;
+                axios.get("/charitable/material/findMaterialList?materialName=" + this.query.materialName + "&materialType=" + this.query.materialType + "&materialStatus=" + this.query.materialStatus).then(function (response) {
+                    that.tableData = response.data;
+                })
+            }
+        },
+        created:function () {
+            this.onSubmit();
+
+        }
+    })
+</script>
+
+</html>

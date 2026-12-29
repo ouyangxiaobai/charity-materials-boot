@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yangjiaming.charitable.dao.CarDao">
+
+
+    <resultMap id="baseResultMap" type="java.util.Map">
+        <id column="user_id" property="userId"></id>
+        <result column="goods_name" property="goodsName"></result>
+        <result column="goods_price" property="goodsPrice"></result>
+        <result column="goods_number" property="goodsNumber"></result>
+        <result column="goods_id" property="goodsId"></result>
+    </resultMap>
+
+
+    <sql id="base_car_sql">
+        goods_id,goods_name,goods_price,goods_number,user_id
+    </sql>
+
+
+
+    <insert id="insertCar" useGeneratedKeys="true" parameterType="com.yangjiaming.charitable.pojo.Car">
+        insert into car(goods_id,goods_name,goods_price,goods_number,user_id)
+        values(
+        #{goodsId},
+        #{goodsName},
+        #{goodsPrice},
+        #{goodsNumber},
+        #{userId}
+        )
+    </insert>
+
+
+    <select id="findCarList" resultMap="baseResultMap" parameterType="string">
+        select <include refid="base_car_sql"></include> from car
+        <where>
+            <if test="userId != null and userId != ''">
+                user_id = #{userId}
+            </if>
+            <if test="goodsName != null and goodsName != ''">
+                and goods_name = #{goodsName}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="countCarNum" resultType="int" parameterType="string">
+        select count(1) from car
+        <where>
+            <if test="userId != null and userId != ''">
+                user_id = #{userId}
+            </if>
+            <if test="goodsName != null and goodsName != ''">
+                and goods_name = #{goodsName}
+            </if>
+        </where>
+    </select>
+
+
+    <delete id="deleteOne" parameterType="string">
+        delete from car where goods_id = #{goodsId} and user_id = #{userId}
+    </delete>
+
+    <delete id="deleteAll" parameterType="string">
+        delete from car where  user_id = #{userId}
+    </delete>
+
+</mapper>

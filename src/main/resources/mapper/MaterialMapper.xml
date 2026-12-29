@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yangjiaming.charitable.dao.MaterialDao">
+
+
+    <resultMap id="baseResultMap" type="java.util.Map">
+        <id column="material_id" property="materialId"></id>
+        <result column="material_name" property="materialName"></result>
+        <result column="material_time" property="materialTime"></result>
+        <result column="donation_id" property="donationId"></result>
+        <result column="material_type" property="materialType"></result>
+        <result column="material_status" property="materialStatus"></result>
+        <result column="donationStatusStr" property="donationStatusStr"></result>
+        <result column="applicationName" property="applicationName"></result>
+    </resultMap>
+
+
+    <sql id="base_material_sql">
+        donation_id,material_id,material_name,material_time,material_type,material_status
+    </sql>
+
+
+
+    <insert id="insertMaterial" useGeneratedKeys="true" parameterType="com.yangjiaming.charitable.pojo.Material">
+        insert into material(donation_id,material_name,material_time,material_type,material_status)
+        values(
+        #{donationId},
+        #{materialName},
+        #{materialTime},
+        #{materialType},
+        #{materialStatus}
+        )
+    </insert>
+
+
+
+    <select id="findMaterialList" resultMap="baseResultMap">
+        select donation_application.donation_id,material_id,material_name,date_format(material_time, '%Y-%m-%d')material_time,
+        case material_type
+        when 0 then '衣物'
+        when 1 then '食物'
+        when 2 then '学习用品'
+        when 3 then '其他'
+        else '其他' end material_type,
+        material_status,
+        case material_status
+        when 0 then '未捐赠'
+        when 1 then '已捐赠'
+        else '' end donationStatusStr,
+        case application_anonymous
+        when '是' then '匿名'
+        when '否' then donation_application.application_name
+        else '' end
+        applicationName
+        from material left join donation_application on material.donation_id = donation_application.donation_id
+        <where>
+            1 = 1
+            <if test="materialName != null and materialName != ''">
+               and  material_name = #{materialName}
+            </if>
+            <if test="materialType != null and materialType != ''">
+                and  material_type = #{materialType}
+            </if>
+            <if test="materialStatus != null and materialStatus != ''">
+                and  material_status = #{materialStatus}
+            </if>
+        </where>
+    </select>
+
+    <select id="countMaterialList" resultType="int">
+        select count(1)
+        from material
+        <where>
+            1 = 1
+            <if test="materialName != null and materialName != ''">
+                and  material_name = #{materialName}
+            </if>
+            <if test="materialType != null and materialType != ''">
+                and  material_type = #{materialType}
+            </if>
+            <if test="materialStatus != null and materialStatus != ''">
+                and  material_status = #{materialStatus}
+            </if>
+        </where>
+    </select>
+
+
+    <update id="updateStatus" parameterType="string">
+        update material
+        <set>
+            <if test="materialId != null and materialId != ''">
+                material_status = '1'
+            </if>
+        </set>
+        where  material_id = #{materialId}
+    </update>
+
+
+</mapper>

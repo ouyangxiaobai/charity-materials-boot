@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yangjiaming.charitable.dao.OrderDao">
+
+
+    <resultMap id="baseResultMap" type="java.util.Map">
+        <id column="order_id" property="orderId"></id>
+        <result column="order_name" property="orderName"></result>
+        <result column="order_time" property="orderTime"></result>
+        <result column="order_code" property="orderCode"></result>
+        <result column="order_price" property="orderPrice"></result>
+        <result column="pay_status" property="payStatus"></result>
+    </resultMap>
+
+
+    <sql id="base_order_sql">
+        order_id,order_name,order_time,order_code,order_price,pay_status
+    </sql>
+
+
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="orderId"  parameterType="com.yangjiaming.charitable.pojo.Order">
+        insert into orders(order_name,order_time,order_code,order_price,pay_status)
+        values(
+        #{orderName},
+        #{orderTime},
+        #{orderCode},
+        #{orderPrice},
+        #{payStatus}
+        )
+    </insert>
+
+
+    <select id="findOrderList" resultMap="baseResultMap" parameterType="string">
+        select <include refid="base_order_sql"></include> from orders
+        <where>
+            <if test="orderCode != null and orderCode != ''">
+                order_code = #{orderCode}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="countOrderNum" resultType="int" parameterType="string">
+        select count(1) from orders
+        <where>
+            <if test="orderCode != null and orderCode != ''">
+                order_code = #{orderCode}
+            </if>
+        </where>
+    </select>
+
+
+    <update id="updateOrder" parameterType="com.yangjiaming.charitable.pojo.Order">
+        update orders
+        <set>
+            <if test="orderName != null and orderName != ''">
+                order_name = #{orderName},
+            </if>
+            <if test="orderTime != null and orderTime != ''">
+                order_time = #{orderTime},
+            </if>
+
+            <if test="orderCode != null and orderCode != ''">
+                order_code = #{orderCode},
+            </if>
+
+            <if test="orderPrice != null and orderPrice != ''">
+                order_price = #{goodsDesc},
+            </if>
+            <if test="payStatus != null and payStatus != ''">
+                pay_status = #{payStatus},
+            </if>
+        </set>
+        where order_id = #{orderId}
+    </update>
+
+    <delete id="delete" parameterType="string">
+        delete from orders where order_id = #{orderId}
+    </delete>
+
+    <resultMap id="baseOrderGoodsMap" type="java.util.Map">
+        <id column="order_id" property="orderId"></id>
+        <result column="goods_price" property="goodsPrice"></result>
+        <result column="goods_number" property="goodsNumber"></result>
+        <result column="goods_id" property="goodsId"></result>
+    </resultMap>
+
+    <select id="findOrderGoodsList" resultMap="baseOrderGoodsMap">
+        select order_id,goods_price,goods_number,goods_id from order_goods where order_id = #{orderId}
+    </select>
+
+    <select id="countOrderGoodsList" resultType="int">
+        select count(1) from order_goods where order_id = #{orderId}
+    </select>
+
+    <insert id="insertOrderGoods" parameterType="java.util.Map">
+        insert into order_goods(goods_id,order_id,goods_number,goods_price)
+        values (
+        #{goodsId},
+        #{orderId},
+        #{goodsNumber},
+        #{goodsPrice}
+        )
+    </insert>
+</mapper>

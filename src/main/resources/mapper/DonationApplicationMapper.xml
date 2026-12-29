@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yangjiaming.charitable.dao.DonationApplicationDao">
+
+
+    <resultMap id="baseResultMap" type="com.yangjiaming.charitable.pojo.Donation">
+        <id column="donation_id" property="donationId"></id>
+        <result column="application_name" property="applicationName"></result>
+        <result column="application_telephone" property="applicationTelephone"></result>
+        <result column="application_time" property="applicationTime"></result>
+        <result column="application_area" property="applicationArea"></result>
+        <result column="application_type" property="applicationType"></result>
+        <result column="application_remark" property="applicationRemark"></result>
+        <result column="application_anonymous" property="applicationAnonymous"></result>
+        <result column="application_goods_name" property="applicationGoodsName"></result>
+        <result column="application_status" property="applicationStatus"></result>
+    </resultMap>
+
+
+    <sql id="base_user_sql">
+        donation_id,application_name,application_telephone,application_time,application_area,application_type,application_remark,application_anonymous,application_goods_name,application_status
+    </sql>
+
+
+
+    <insert id="insertApplication" useGeneratedKeys="true" parameterType="com.yangjiaming.charitable.pojo.Donation">
+        insert into donation_application(application_name,application_telephone,application_time,application_area,application_type,application_remark,application_anonymous,application_goods_name)
+        values(
+        #{applicationName},
+        #{applicationTelephone},
+        #{applicationTime},
+        #{applicationArea},
+        #{applicationType},
+        #{applicationRemark},
+        #{applicationAnonymous},
+        #{applicationGoodsName}
+        )
+    </insert>
+
+    <resultMap id="baseResultByMap" type="java.util.Map">
+        <id column="donation_id" property="donationId"></id>
+        <result column="application_name" property="applicationName"></result>
+        <result column="application_telephone" property="applicationTelephone"></result>
+        <result column="application_time" property="applicationTime"></result>
+        <result column="application_area" property="applicationArea"></result>
+        <result column="application_type" property="applicationType"></result>
+        <result column="application_remark" property="applicationRemark"></result>
+        <result column="application_anonymous" property="applicationAnonymous"></result>
+        <result column="application_goods_name" property="applicationGoodsName"></result>
+        <result column="application_status" property="applicationStatus"></result>
+    </resultMap>
+
+
+    <select id="findAllDonations" parameterType="string" resultMap="baseResultByMap">
+        select donation_id,application_name,application_telephone,date_format(application_time, '%Y-%m-%d')application_time,application_area,application_type,application_remark,application_anonymous,application_goods_name,
+        case application_status
+        when 0 then '未审核'
+        when 1 then '审核通过'
+        when 2 then '审核未通过'
+        else '' end application_status
+        from donation_application
+        <where>
+            1 = 1
+            <if test="applicationName != null and applicationName != ''">
+              and  application_name = #{applicationName}
+            </if>
+            <if test="applicationStatus != null and applicationStatus != ''">
+              and  application_status = #{applicationStatus}
+            </if>
+        </where>
+    </select>
+
+    <select id="countAllDonations" parameterType="string" resultType="int">
+        select count(1)
+        from donation_application
+        <where>
+            1 = 1
+            <if test="applicationName != null and applicationName != ''">
+               and  application_name = #{applicationName}
+            </if>
+            <if test="applicationStatus != null and applicationStatus != ''">
+               and  application_status = #{applicationStatus}
+            </if>
+        </where>
+    </select>
+
+
+    <update id="updateApplicationStatus" parameterType="com.yangjiaming.charitable.pojo.Donation">
+        update donation_application
+        <set>
+            <if test="applicationStatus != null and applicationStatus != ''">
+                application_status = #{applicationStatus}
+            </if>
+        </set>
+        where donation_id = #{donationId}
+    </update>
+
+</mapper>

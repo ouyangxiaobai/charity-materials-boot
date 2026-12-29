@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="css/element-ui.css">
+    <script type="text/javascript" src="js/vue.js"></script>
+    <script type="text/javascript" src="js/axios.js"></script>
+    <script src="js/element-ui.js"></script>
+    <script type="text/javascript" src="js/jquery-3.4.1.js"></script>
+
+</head>
+
+<body>
+<div id="app">
+    <el-form :model="query" :inline="true" class="demo-form-inline">
+        <el-form-item label="申请人">
+            <el-input type="text" placeholder="申请人"  v-model="query.applicationName"></el-input>
+        </el-form-item>
+        <el-form-item label="是否审核" :label-width="formLabelWidth">
+            <el-select v-model="query.applicationStatus" placeholder="请选择">
+                <el-option label="未审核" value="0"></el-option>
+                <el-option label="审核通过" value="1"></el-option>
+                <el-option label="审核未通过" value="2"></el-option>
+            </el-select>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="primary" @click="onSubmit">查 询</el-button>
+        </el-form-item>
+    </el-form>
+
+    <el-table :data="tableData.rows" style="width: 100%" @selection-change="handleSelectionChange" @row-click="onRowClick" highlight-current-row :row-class-name="tableRowClassName">
+        <el-table-column
+                type="index"
+                label="序号"
+                align="center"
+                width="90">
+            <template slot-scope="scope">
+                <span>{{scope.$index + 1}}</span>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationName" label="捐赠人姓名">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationName }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationTelephone" label="捐赠人电话号码">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationTelephone }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationTime" label="捐赠时间">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationTime }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationArea" label="捐赠地址">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationArea }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationGoodsName" label="捐赠物品">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationGoodsName }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationType" label="捐赠物类型">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationType }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationAnonymous" label="是否匿名">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationAnonymous }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationTime" label="捐赠日期">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationTime }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationRemark" label="备注">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationRemark }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="applicationStatus" label="审核/未审核">
+            <template slot-scope="scope">
+                <div>{{ scope.row.applicationStatus }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column label="操作" width="150">
+            <template slot-scope="scope">
+                <el-button type="primary" @click.native.prevent="onOpen(scope.$index,tableData)">审 核</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination layout="prev, pager, next" :total="tableData.total">
+    </el-pagination>
+
+    <el-dialog title="审核" :visible.sync="dialogFormVisible">
+        <el-form :model="donationForm">
+            <el-input v-model="donationForm.applicationId" type="hidden"></el-input>
+            <el-form-item label="捐赠人姓名">
+                <el-input v-model="donationForm.applicationName" readonly="readonly"></el-input>
+            </el-form-item>
+            <el-form-item label="联系电话">
+                <el-input v-model="donationForm.applicationTelephone" readonly="readonly"></el-input>
+            </el-form-item>
+            <el-form-item label="物品名称">
+                <el-input v-model="donationForm.applicationGoodsName" readonly="readonly"></el-input>
+            </el-form-item>
+            <el-form-item label="捐赠区域">
+                <el-input v-model="donationForm.applicationArea" readonly="readonly"></el-input>
+            </el-form-item>
+            <el-form-item label="申请时间">
+                <el-col :span="11">
+                    <el-date-picker type="date" placeholder="选择日期" v-model="donationForm.applicationTime" style="width: 100%;" readonly="readonly"></el-date-picker>
+                </el-col>
+            </el-form-item>
+            <el-form-item label="捐赠物品种">
+                <el-radio-group v-model="donationForm.applicationType" readonly="readonly">
+                    <el-radio label="衣物" name="applicationType"></el-radio>
+                    <el-radio label="食物" name="applicationType"></el-radio>
+                    <el-radio label="学习用品" name="applicationType"></el-radio>
+                    <el-radio label="其他" name="applicationType"></el-radio>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="匿名捐赠" readonly="readonly">
+                <el-radio-group v-model="donationForm.applicationAnonymous">
+                    <el-radio label="是"></el-radio>
+                    <el-radio label="否"></el-radio>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="备注">
+                <el-input type="textarea" v-model="donationForm.applicationRemark" readonly="readonly"></el-input>
+            </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click="dialogFormVisible = false">取 消</el-button>
+            <el-button type="primary" @click="onPass">通 过</el-button>
+            <el-button type="primary" @click="onNoPass">不通过</el-button>
+        </div>
+    </el-dialog>
+</div>
+
+</body>
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            dialogFormVisible: false,
+            donationForm: {
+                "applicationId":"",
+                "applicationName":"",
+                "applicationArea":"",
+                "applicationTelephone":"",
+                "applicationTime":"",
+                "applicationType":"",
+                "applicationAnonymous":"",
+                "applicationRemark":"",
+                "applicationGoodsName":""
+            },
+            query: {
+                "applicationName":"",
+                "applicationStatus":"",
+            },
+            tableData: []
+        },
+        methods:{
+            onSubmit:function () {
+                var that = this;
+                axios.get("/charitable/donation/findDonationsList?applicationName=" + this.query.applicationName + "&applicationStatus=" + this.query.applicationStatus).then(function (response) {
+                    that.tableData = response.data;
+                })
+            },
+            onPass:function () {
+                var that = this;
+                axios.post("/charitable/donation/pass",this.donationForm).then(function (response) {
+                    var result = response.data;
+                    alert(result.msg);
+                })
+                that.dialogFormVisible = false;
+            },
+            onNoPass:function () {
+                var that = this;
+                axios.post("/charitable/donation/noPass",this.donationForm).then(function (response) {
+                    var result = response.data;
+                    alert(result.msg);
+                })
+                that.dialogFormVisible = false;
+            },
+            onOpen:function (index,rows) {
+                console.log(rows)
+                var that = this;
+                that.donationForm = rows.rows[index];
+                that.dialogFormVisible = true;
+            },
+            onRowClick:function (row, event, column) {
+            }
+        },
+        created:function () {
+            this.onSubmit();
+
+        }
+    })
+</script>
+
+</html>

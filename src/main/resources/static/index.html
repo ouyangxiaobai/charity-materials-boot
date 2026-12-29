@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<script type="text/javascript" src="js/vue.js"></script>
+<script type="text/javascript" src="js/index.js"></script>
+<script type="text/javascript" src="js/axios.js"></script>
+<script type="text/javascript" src="js/jquery-3.4.1.js"></script>
+<body>
+<el-container id="app" style="position:absolute; left:0; top:0; width:100%;height:100%;">
+    <el-header>
+        <img
+                style="width: 50px; height: 50px"
+                :src="headImgUrl"
+                :fit="fill">
+        </img>
+        <span>欢迎你:{{user.userName}}</span>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;
+        <el-button type="success" round @click="loginOut">注销</el-button>
+    </el-header>
+    <el-container>
+        <el-aside width="200px" style="margin-left: 20px;">
+            <el-collapse v-model="activeName" accordion>
+                <el-collapse-item v-for="menu in menus" v-model:name="menu.id" v-bind:title="menu.title">
+                    <el-menu class="el-menu-vertical-demo" @open="handleOpen" @close="handleClose">
+                        <el-menu-item v-for="submenu in menu.list" v-model:index="submenu.id" @click="bindMenu(submenu.href)">{{submenu.title}}</el-menu-item>
+                    </el-menu>
+                </el-collapse-item>
+            </el-collapse>
+        </el-aside>
+        <el-main style="overflow: hidden;">
+            <iframe id="show" scrolling="auto" frameborder="0" src="total.html" style="width:1000px;height:1000px;"></iframe>
+        </el-main>
+    </el-container>
+    <el-footer></el-footer>
+</el-container>
+
+</body>
+<script>
+    new Vue({
+        el: "#app",
+        data: {
+            activeName:1,
+            headImgUrl:"/charitable/img/admin.jpg",
+            loginOutUrl:"/charitable/user/loginOut",
+            user:{
+            },
+            menus: [{
+                id: 1,
+                title: "扶贫",
+                list: [{
+                    id: 4,
+                    title: "扶贫捐赠",
+                    href:"donation.html"
+                }, {
+                    id: 5,
+                    title: "扶贫咨讯",
+                    href:"userMaterialList.html"
+                }]
+            }, {
+                id: 2,
+                title: "商城",
+                list: [{
+                    id: 6,
+                    title: "农产品商城",
+                    href:"shop.html"
+                },{
+                    id: 7,
+                    title: "购物车",
+                    href:"carList.html"
+                }]
+            }, {
+                id: 3,
+                title: "个人信息",
+                list: [ {
+                    id: 9,
+                    title: "更改信息",
+                    href:"updateMessage.html"
+                }]
+            }]
+        },
+        methods:{
+            bindMenu:function (href) {
+                $("#show").attr("src",href)
+            },
+            getUser:function () {
+                var _that = this;
+                axios.get("/charitable/user/getLoginUser").then(function (response) {
+                    _that.user = response.data;
+                })
+            },
+            loginOut:function () {
+                axios.get("/charitable/user/loginOut").then(function (response) {
+                   var msg =  response.data;
+                   if(msg.flag){
+                       window.location.href = "login.html";
+                   }
+                })
+            }
+        },
+        created:function () {
+            this.getUser();
+        }
+    })
+</script>
+
+</html>

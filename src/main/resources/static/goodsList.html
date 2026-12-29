@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="css/element-ui.css">
+    <script type="text/javascript" src="js/vue.js"></script>
+    <script type="text/javascript" src="js/axios.js"></script>
+    <script src="js/element-ui.js"></script>
+    <script type="text/javascript" src="js/jquery-3.4.1.js"></script>
+    <style>
+        .avatar-uploader .el-upload {
+            border: 1px dashed #d9d9d9;
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .avatar-uploader .el-upload:hover {
+            border-color: #409EFF;
+        }
+        .avatar-uploader-icon {
+            font-size: 28px;
+            color: #8c939d;
+            width: 178px;
+            height: 178px;
+            line-height: 178px;
+            text-align: center;
+        }
+        .avatar {
+            width: 178px;
+            height: 178px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+<div id="app">
+    <el-form :model="query" :inline="true" class="demo-form-inline">
+        <el-form-item label="商品名称">
+            <el-input type="text" placeholder="商品名称"  v-model="query.goodsName"></el-input>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="success" @click="onSubmit">搜索</el-button>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="success" @click="dialogFormVisible=true">新增</el-button>
+        </el-form-item>
+    </el-form>
+
+    <el-table :data="tableData.rows" style="width: 100%">
+        <el-table-column
+                type="index"
+                label="序号"
+                align="center"
+                width="90">
+            <template slot-scope="scope">
+                <span>{{scope.$index + 1}}</span>
+            </template>
+        </el-table-column>
+        <el-table-column
+                prop="goodsImg"
+                label="图片"
+                width="180">
+            <template slot-scope="scope">
+                <img :src="scope.row.goodsUrl" style="width:100px;height:50px;"/>
+            </template>
+        </el-table-column>
+        <el-table-column prop="goodsName" label="商品名称">
+            <template slot-scope="scope">
+                <div>{{ scope.row.goodsName }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="goodsPrice" label="商品单价">
+            <template slot-scope="scope">
+                <div>{{ scope.row.goodsPrice }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="goodsNumber" label="商品数量">
+            <template slot-scope="scope">
+                <div>{{ scope.row.goodsNumber }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column prop="goodsDesc" label="商品描述">
+            <template slot-scope="scope">
+                <div>{{ scope.row.goodsDesc }}</div>
+            </template>
+        </el-table-column>
+        <el-table-column label="操作" width="300" >
+            <template slot-scope="scope">
+                <el-button type="primary"   @click.native.prevent="onOpen(scope.$index,tableData)">修 改</el-button>
+                <el-button type="primary"   @click.native.prevent="onDelete(scope.$index,tableData)">删 除</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination layout="prev, pager, next" :total="tableData.total">
+    </el-pagination>
+
+
+    <el-dialog title="新增" :visible.sync="dialogFormVisible">
+        <el-form :model="goodsForm">
+            <el-form-item label="商品名称">
+                <el-input v-model="goodsForm.goodsName" ></el-input>
+            </el-form-item>
+            <el-form-item label="商品单价">
+                <el-input v-model="goodsForm.goodsPrice" ></el-input>
+            </el-form-item>
+            <el-form-item label="商品数量">
+                <el-input v-model="goodsForm.goodsNumber"  type="number"></el-input>
+            </el-form-item>
+            <el-form-item label="商品描述">
+                <el-input v-model="goodsForm.goodsDesc" ></el-input>
+            </el-form-item>
+            <el-form-item label="封面图片">
+                <el-upload
+                        class="avatar-uploader"
+                        action="http://localhost:8888/charitable/goods/upload"
+                        :show-file-list="false"
+                        :on-success="handleAvatarSuccess"
+                        :before-upload="beforeAvatarUpload">
+                    <img v-if="imageUrl" :src="imageUrl" class="avatar">
+                    <i v-else class="el-icon-plus avatar-uploader-icon"></i>
+                </el-upload>
+            </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click="dialogFormVisible = false">取 消</el-button>
+            <el-button type="primary" @click="add">新 增</el-button>
+        </div>
+    </el-dialog>
+
+    <el-dialog title="修改" :visible.sync="dialogFormVisibleUpdate">
+        <el-form :model="goodsForm">
+            <el-input v-model="goodsForm.goodsId" type="hidden"></el-input>
+            <el-form-item label="商品名称">
+                <el-input v-model="goodsForm.goodsName" ></el-input>
+            </el-form-item>
+            <el-form-item label="商品单价">
+                <el-input v-model="goodsForm.goodsPrice" ></el-input>
+            </el-form-item>
+            <el-form-item label="商品数量">
+                <el-input v-model="goodsForm.goodsNumber" ></el-input>
+            </el-form-item>
+            <el-form-item label="商品描述">
+                <el-input v-model="goodsForm.goodsDesc" ></el-input>
+            </el-form-item>
+            <el-form-item label="封面图片">
+                <el-upload
+                        class="avatar-uploader"
+                        action="http://localhost:8888/charitable/goods/upload"
+                        :show-file-list="false"
+                        :on-success="handleAvatarSuccess"
+                        :before-upload="beforeAvatarUpload">
+                    <img v-if="imageUrl" :src="imageUrl" class="avatar">
+                    <i v-else class="el-icon-plus avatar-uploader-icon"></i>
+                </el-upload>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click="dialogFormVisibleUpdate = false">取 消</el-button>
+            <el-button type="primary" @click="onUpdate">修 改</el-button>
+        </div>
+    </el-dialog>
+</div>
+
+</body>
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            dialogFormVisible: false,
+            dialogFormVisibleUpdate:false,
+            imageUrl: '',
+            loadUrl: '',
+            goodsForm: {
+                "goodsId":"",
+                "goodsName":"",
+                "goodsPrice":"",
+                "goodsNumber":"",
+                "goodsDesc":"",
+                "goodsUrl":""
+            },
+            query: {
+                "goodsName":"",
+            },
+            tableData: [],
+            fileList:[{
+                "name":"",
+                "url":""
+            }]
+
+        },
+        methods:{
+            onSubmit:function () {
+                var that = this;
+                axios.get("/charitable/goods/findGoodsList?goodsName=" + this.query.goodsName).then(function (response) {
+                    that.tableData = response.data;
+                })
+            },
+            onDelete:function (index,rows) {
+                console.log(rows)
+                if(confirm("确认删除?")){
+                    axios.get("/charitable/goods/delete?goodsId=" + rows.rows[index].goodsId).then(function (response) {
+                        var result = response.data;
+                        alert(result.msg);
+                    })
+                }
+            },
+            handleChange:function (file, fileList) {
+                this.facepicUrlShow = file.name;
+            },
+            onUpdate:function (index,rows) {
+                var that = this;
+                that.goodsForm.goodsUrl = that.loadUrl;
+                axios.post("/charitable/goods/update",this.goodsForm).then(function (response) {
+                    var result = response.data;
+                    alert(result.msg);
+                    that.goodsForm = {
+                        "goodsId":"",
+                        "goodsName":"",
+                        "goodsPrice":"",
+                        "goodsNumber":"",
+                        "goodsDesc":""};
+                    that.dialogFormVisibleUpdate = false;
+                })
+
+            },
+            onOpen:function(index,rows){
+                var that = this;
+                that.goodsForm = rows.rows[index];
+                that.dialogFormVisibleUpdate = true;
+            },
+            add:function () {
+                var that = this;
+                that.goodsForm.goodsUrl = that.loadUrl;
+                axios.post("/charitable/goods/add",this.goodsForm).then(function (response) {
+                    var result = response.data;
+                    alert(result.msg);
+                    that.goodsForm = {
+                        "goodsId":"",
+                        "goodsName":"",
+                        "goodsPrice":"",
+                        "goodsNumber":"",
+                        "goodsDesc":""};
+                    that.dialogFormVisible = false;
+                })
+            },
+            handleAvatarSuccess:function(res, file) {
+                console.log(res);
+                console.log(file);
+                this.imageUrl = URL.createObjectURL(file.raw);
+                this.loadUrl = res.message;
+            },
+            beforeAvatarUpload:function(file) {
+                var isJPG = file.type === 'image/jpeg';
+                var isLt2M = file.size / 1024 / 1024 < 2;
+                if (!isJPG) {
+                    this.$message.error('上传头像图片只能是 JPG 格式!');
+                }
+                if (!isLt2M) {
+                    this.$message.error('上传头像图片大小不能超过 2MB!');
+                }
+                return isJPG && isLt2M;
+            }
+
+        },
+        created:function () {
+            this.onSubmit();
+
+        }
+    })
+</script>
+
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>更改信息</title>
+    <link rel="stylesheet" href="css/element-ui.css">
+    <script type="text/javascript" src="js/vue.js"></script>
+    <script type="text/javascript" src="js/axios.js"></script>
+    <script src="js/element-ui.js"></script>
+    <script type="text/javascript" src="js/jquery-3.4.1.js"></script>
+</head>
+<body>
+<div align="center" style="width: 70%;height: 100%;position: absolute;margin-left: 15%">
+    <el-form ref="form" :model="employee" label-width="100px" id="app">
+        <el-input v-model="employee.employeeId" type="hidden"></el-input>
+        <el-form-item label="姓  名">
+            <el-input v-model="employee.employeeName"></el-input>
+        </el-form-item>
+        <el-form-item label="联系电话">
+            <el-input v-model="employee.employeeTelephone"></el-input>
+        </el-form-item>
+        <el-form-item label="毕业院校">
+            <el-input v-model="employee.employeeSchool"></el-input>
+        </el-form-item>
+        <el-form-item label="居住地">
+            <el-input v-model="employee.employeeAddress"></el-input>
+        </el-form-item>
+        <el-form-item label="职  业">
+            <el-input v-model="employee.employeeWork"></el-input>
+        </el-form-item>
+        <el-form-item label="出生日期">
+            <el-col :span="11">
+                <el-date-picker type="date" placeholder="选择日期" v-model="employee.employeeBirth" style="width: 100%;"></el-date-picker>
+            </el-col>
+        </el-form-item>
+        <el-form-item label="文化程度">
+            <el-radio-group v-model="employee.employeeEducation">
+                <el-radio label="小学" name="employeeEducation"></el-radio>
+                <el-radio label="初中" name="employeeEducation"></el-radio>
+                <el-radio label="高中/中职/中专" name="employeeEducation"></el-radio>
+                <el-radio label="大专" name="employeeEducation"></el-radio>
+                <el-radio label="本科" name="employeeEducation"></el-radio>
+                <el-radio label="硕士" name="employeeEducation"></el-radio>
+                <el-radio label="博士" name="employeeEducation"></el-radio>
+            </el-radio-group>
+        </el-form-item>
+        <el-form-item>
+            <el-button type="primary" @click="onSubmit">申请</el-button>
+            <el-button>取消</el-button>
+        </el-form-item>
+    </el-form>
+</div>
+
+</body>
+<script>
+    new Vue( {
+        el: "#app",
+        data: {
+            employee: {}
+        },
+        methods: {
+            onSubmit:function() {
+                axios.post("/charitable/employee/update",this.employee).then(function (response) {
+                    console.log(response);
+                    var result = response.data;
+                    if(result.flag){
+                        alert(result.msg)
+                    }else{
+                        alert(result.msg)
+                    }
+                });
+            },
+            initParam:function () {
+                var _this = this;
+                axios.get("/charitable/employee/findEmployee").then(function (response) {
+                    console.log(response);
+                    var result = response.data;
+                    _this.employee = result;
+                });
+            }
+        },
+        created:function () {
+            this.initParam();
+        }
+    })
+</script>
+</html>
